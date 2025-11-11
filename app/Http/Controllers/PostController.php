@@ -7,65 +7,66 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
+    public function dashboard()
+    {
+        $posts = Post::with('user')->latest()->get();
+        return view('dashboard', compact('posts'));
+    }
+
     public function index()
     {
-        $posts = Post::with('user')->latest()->paginate(10);
+        $posts = Post::where('user_id', auth()->id())->latest()->get();
         return view('posts.index', compact('posts'));
-
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('posts.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
+            'content' => 'required|max:280', 
         ]);
-        $post = auth()->user()->posts()->create($request->only('title','content'));
-        return redirect()->route('posts.show', $post);
 
+        auth()->user()->posts()->create([
+            'content' => $request->content,
+        ]);
+
+        return back()->with('success', 'Posted!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Post $post)
     {
-        $post = Post::with(['user','comments.user'])->findOrFail($id);
-        return view('posts.show', compact('post'));
+        if ($post->user_id !== auth()->id()) {
+            abort(403);
+        }
+        return view('posts.edit', compact('post'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(Request $request, Post $post)
     {
-        //
+        if ($post->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $request->validate([
+            'title' => 'required|max:255',
+            'content' => 'required',
+        ]);
+
+        $post->update($request->only('title', 'content'));
+        return redirect()->route('posts.index')->with('success', 'Post updated!');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Post $post)
     {
-        //
-    }
+        if ($post->user_id !== auth()->id()) {
+            abort(403);
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $post->delete();
+        return redirect()->route('posts.index')->with('success', 'Post deleted!');
     }
 }

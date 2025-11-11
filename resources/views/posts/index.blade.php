@@ -1,31 +1,33 @@
-@extends('layouts.app')
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex justify-between items-center">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                {{ __('My Posts') }}
+            </h2>
+            <a href="{{ route('posts.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg">
+                + New Post
+            </a>
+        </div>
+    </x-slot>
 
-@section('content')
-<div class="container mx-auto">
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <main class="md:col-span-2">
-      @foreach($posts as $post)
-        <article class="p-4 border-b border-gray-700">
-          <h2 class="font-bold text-lg text-blue-400">
-            <a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a>
-          </h2>
-          <p class="text-gray-300 mt-2">{{ Str::limit($post->content, 200) }}</p>
-          <div class="text-sm text-gray-500 mt-1">
-            by {{ $post->user->name }} • {{ $post->created_at->diffForHumans() }}
-          </div>
-        </article>
-      @endforeach
+    <div class="py-6 max-w-4xl mx-auto">
+        @foreach ($posts as $post)
+            <div class="bg-white p-5 shadow mb-4 rounded-lg">
+                <h3 class="text-lg font-bold">{{ $post->title }}</h3>
+                <p class="text-gray-700">{{ $post->content }}</p>
+                <div class="mt-3 flex justify-end space-x-2">
+                    <a href="{{ route('posts.edit', $post) }}" class="text-blue-600">Edit</a>
+                    <form action="{{ route('posts.destroy', $post) }}" method="POST" onsubmit="return confirm('Delete this post?')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="text-red-600">Delete</button>
+                    </form>
+                </div>
+            </div>
+        @endforeach
 
-      <div class="mt-4">
-        {{ $posts->links() }}
-      </div>
-    </main>
-
-    <aside class="hidden md:block">
-      <div class="bg-gray-800 p-3 rounded-xl">
-        <h3 class="font-semibold text-white">Trending Topics</h3>
-      </div>
-    </aside>
-  </div>
-</div>
-@endsection
+        @if ($posts->isEmpty())
+            <p class="text-center text-gray-500">You haven’t made any posts yet.</p>
+        @endif
+    </div>
+</x-app-layout>

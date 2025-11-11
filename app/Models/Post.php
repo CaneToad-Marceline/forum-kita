@@ -9,16 +9,8 @@ class Post extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'user_id',
-        'title',
-        'content',
-        'likes',
-    ];
+    protected $fillable = ['content', 'user_id'];
 
-    /** Relationships **/
-
-    // A Post belongs to a User (the author)
     public function user()
     {
         return $this->belongsTo(User::class);
