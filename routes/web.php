@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ModeratorController;
 
 // Redirect root to dashboard
 Route::get('/', function () {
@@ -15,6 +16,11 @@ Route::get('/dashboard', function() {
     $posts = \App\Models\Post::with('user')->latest()->get();
     return view('dashboard', compact('posts'));
 })->name('dashboard');
+
+Route::middleware(['auth', 'role:moderator,admin'])->group(function () {
+    Route::get('/moderator', [ModeratorController::class, 'index'])->name('moderator.index');
+    Route::post('/moderator/export', [ModeratorController::class, 'export'])->name('moderator.export');
+});
 
 // 🧑‍💻 Authenticated users only
 Route::middleware(['auth', 'verified'])->group(function () {

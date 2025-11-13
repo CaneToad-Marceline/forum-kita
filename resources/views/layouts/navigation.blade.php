@@ -120,6 +120,12 @@
                     <a href="{{ route('register') }}" class="block text-gray-700 hover:text-gray-900 py-2">Register</a>
                 </div>
             @endguest
+
+            @if(Auth::user()->role === 'moderator' || Auth::user()->role === 'admin')
+                <x-nav-link :href="route('moderator.index')" :active="request()->routeIs('moderator.index')">
+                {{ __('Moderator') }}
+                </x-nav-link>
+            @endif
         </div>
     </div>
 </nav>
